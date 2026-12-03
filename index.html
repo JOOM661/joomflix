@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JoomFlix — Filmes e Séries</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <!-- ADBLOCK -->
+  <div id="adblockBanner" class="banner" hidden>
+    <span>⚠️ Detectamos que você <b>não tem adblocker</b>. Instale o uBlock Origin para assistir sem popups:</span>
+    <a class="btn-small" href="https://chromewebstore.google.com/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm" target="_blank" rel="noopener">Instalar no Chrome/Edge</a>
+    <a class="btn-small" href="https://addons.mozilla.org/pt-BR/firefox/addon/ublock-origin/" target="_blank" rel="noopener">Instalar no Firefox</a>
+    <button class="x" onclick="this.parentElement.hidden=true">✕</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="authModal" class="modal" hidden>
+    <div class="modal-box">
+      <h2>🍿 Entrar no JoomFlix</h2>
+      <p>Salve sua lista, continue assistindo de qualquer lugar.</p>
+      <div id="authErro" class="auth-erro" hidden></div>
+      <input id="authEmail" type="email" placeholder="E-mail" autocomplete="email">
+      <input id="authSenha" type="password" placeholder="Senha (mín. 6 caracteres)">
+      <div class="auth-row">
+        <button onclick="entrarEmail()">Entrar</button>
+        <button class="btn-ghost" onclick="cadastrarEmail()">Criar conta</button>
+      </div>
+      <button class="btn-google" onclick="entrarGoogle()">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""> Entrar com Google
+      </button>
+      <button class="btn-link" onclick="fecharAuth()">Continuar sem login →</button>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <span class="nav-logo">JOOM<span>FLIX</span></span>
+    <div class="nav-right">
+      <button class="btn-small ghost" onclick="sortear()" title="Sortear título">🎲 Aleatório</button>
+      <span id="userChip" class="user-chip" hidden>
+        <img id="userFoto" src="" alt="">
+        <span id="userNome"></span>
+        <button class="x" onclick="sair()" title="Sair">⏻</button>
+      </span>
+      <button id="loginBtn" class="btn-small" onclick="abrirAuth()" hidden>Entrar</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-content">
+      <h1 class="logo">JOOM<span>FLIX</span></h1>
+      <p class="tagline">Filmes e séries por ID ou nome — dublado ou legendado</p>
+      <div class="search">
+        <input id="searchBox" type="text" autocomplete="off" placeholder="🎬 Nome ou ID (ex: La Casa de Papel, 550…)">
+        <button onclick="buscar()">Buscar</button>
+      </div>
+      <div id="suggest" class="suggest" hidden></div>
+    </div>
+    <div class="hero-fade"></div>
+  </div>
+
+  <!-- MINHA LISTA -->
+  <section id="listaSec" class="row-section" hidden>
+    <h2 class="row-title">❤️ Minha lista</h2>
+    <div id="rowLista" class="row"></div>
+  </section>
+
+  <!-- CONTINUAR -->
+  <section id="continuarSec" class="row-section" hidden>
+    <h2 class="row-title">⏵️ Continuar assistindo</h2>
+    <div id="rowContinuar" class="row"></div>
+  </section>
+
+  <section class="row-section">
+    <h2 class="row-title">🔥 Em alta</h2>
+    <div id="rowFamosos" class="row"></div>
+  </section>
+
+  <section class="row-section">
+    <h2 class="row-title">📺 Séries lendárias</h2>
+    <div id="rowSeries" class="row"></div>
+  </section>
+
+  <!-- DETALHES -->
+  <div id="info" class="info" hidden>
+    <img id="poster" src="" alt="">
+    <div class="info-txt">
+      <h2 id="titulo"></h2>
+      <div id="meta" class="meta"></div>
+      <p id="sinopse"></p>
+      <div id="seletor" class="selector" hidden>
+        <label>Temporada <select id="temp"></select></label>
+        <label>Episódio <select id="ep"></select></label>
+      </div>
+      <div class="provider-row">
+        <label>Áudio
+          <select id="idioma">
+            <option value="dublado">🇧🇷 Dublado</option>
+            <option value="legendado">🌐 Legendado</option>
+          </select>
+        </label>
+        <label>Fonte <select id="provider"></select></label>
+        <label class="auto-label"><input type="checkbox" id="autoFallback" checked> Fallback automático</label>
+      </div>
+      <div class="actions">
+        <button id="playBtn" onclick="play()">▶ Reproduzir</button>
+        <button id="favBtn" class="btn-fav" onclick="toggleFavorito()">🤍 Minha lista</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER -->
+  <div id="playerWrap" hidden>
+    <div class="player-bar">
+      <span id="playerTitle"></span>
+      <span id="playerStatus" class="status"></span>
+      <button onclick="epAnterior()" title="Anterior">⏮</button>
+      <button onclick="proxEp()" title="Próximo">⏭</button>
+      <button onclick="voltar()">✕</button>
+    </div>
+    <div id="loadingSpinner" class="spinner"></div>
+    <iframe id="player" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="no-referrer"></iframe>
+  </div>
+
+  <!-- AJUDA -->
+  <section class="help">
+    <h2>🔎 Não achou?</h2>
+    <ol>
+      <li>Busque pelo <b>nome</b> no topo — ou pegue o ID em <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">themoviedb.org</a></li>
+      <li>O ID é o número no fim da URL: <code>themoviedb.org/movie/<b>550</b></code></li>
+      <li>Cole na busca. Série? Escolha temporada/episódio e ▶</li>
+    </ol>
+    <p class="help-ids">IDs: <code>550</code> Clube da Luta · <code>27205</code> Inception · <code>1396</code> Breaking Bad · <code>71446</code> La Casa de Papel</p>
+  </section>
+
+  <footer>JoomFlix · dados e imagens © TMDB · este app não hospeda nenhum vídeo</footer>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
